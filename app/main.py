@@ -1,20 +1,18 @@
-import os
-import logging
-from fastapi import FastAPI, HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import logging
 from dotenv import load_dotenv
-import jwt
-from jwt.algorithms import RSAAlgorithm
-import requests
+from ..config import settings
+from ..auth import security  # noqa: F401 (import affects global JWT)
+from .routers import health, auth, sales_orders  # more routers later
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Orange Sales", description="Sales microservice (Python/FastAPI + Granian) for Pomegranate ecosystem")
+app = FastAPI(title="Orange Sales")
 
-# CORS — allow Pomegranate frontends
+# CORS — allow all Pomegranate frontends
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:4021", "http://127.0.0.1:4021"],
@@ -23,39 +21,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# JWT Setup (identical to Salak)
-security = HTTPBearer()
-_jwks_cache = None
+# Include routers
+app.include_router(health.router, tags=["health"])
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(sales_orders.router, prefix="/sales-orders", tags=["sales_orders"])
 
-def get_jwks():
-    global _jwks_cache
-    if not _jwks_cache:
-        url = os.getenv("MANGOSTEEN_JWKS_URL")
-        resp = requests.get(url, timeout=5)
-        resp.raise_for_status()
-        _jwks_cache = resp.json()
-    return _jwks_cache
-
-def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    token = credentials.credentials
-    try:
-        jwks = get_jwks()
-        unverified_header = jwt.get_unverified_header(token)
-        kid = unverified_header["kid"]
-        key = next((k for k in jwks["keys"] if k["kid"] == kid), None)
-        if not key:
-            raise HTTPException(status_code=401, detail="Invalid token key")
-        public_key = RSAAlgorithm.from_jwk(key)
-        payload = jwt.decode(token, public_key, algorithms=["RS256"], options={"verify_aud": False})
-        return payload
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Invalid token: {e}")
-
-@app.get("/health")
-def health():
-    return {"status": "ok", "service": "orange"}
-
-# Startup: run migrations
+# Startup: run migrations (Salak pattern)
 @app.on_event("startup")
 def startup():
     logger.info("Running migrations...")
