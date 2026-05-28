@@ -3,20 +3,51 @@ import psycopg2
 from ..config import settings
 from ..utils import generate_order_number, generate_invoice_number, generate_delivery_number
 from ..schemas.orders import OrderCreate, OrderItemCreate, OrderResponse
-from ..clients.salak import reserve_stock
+from ..clients.salak import reserve_stock, get_product_cogs
 from ..clients.accounting import send_invoice
 
 logger = logging.getLogger(__name__)
 
+def validate_cogs(order_data: OrderCreate) -> None:
+    """
+    Validate that each item's unit_price >= COGS from Salak.
+    Skipped if allow_below_cost is True.
+    Raises ValueError if any item fails validation.
+    """
+    if order_data.allow_below_cost:
+        logger.info("COGS validation bypassed: allow_below_cost=True")
+        return
+    
+    for item in order_data.items:
+        try:
+            cogs = get_product_cogs(item.product_id)
+            if item.unit_price < cogs:
+                raise ValueError(
+                    f"Item {item.product_id} unit_price {item.unit_price} is below "
+                    f"COGS {cogs}. Use allow_below_cost=true to override."
+                )
+            logger.debug(f"COGS validation passed for product {item.product_id}: "
+                        f"unit_price={item.unit_price} >= cogs={cogs}")
+        except Exception as e:
+            if isinstance(e, ValueError):
+                raise
+            # Treat other errors (network, etc.) as 502 service unavailable
+            logger.error(f"COGS fetch failed for product {item.product_id}: {e}")
+            raise RuntimeError(f"Failed to validate COGS: {e}")
+
 def create_order(order_data: OrderCreate, user: dict) -> OrderResponse:
     """
     Core business logic for creating a sales order:
+    0. Validate COGS (if not allow_below_cost)
     1. Insert sales_orders
     2. Insert order_items
     3. Reserve stock via Salak
     4. Generate invoice (placeholder)
     Returns OrderResponse.
     """
+    # Validate COGS before proceeding
+    validate_cogs(order_data)
+    
     conn = psycopg2.connect(settings.DATABASE_URL)
     try:
         with conn.cursor() as cur:

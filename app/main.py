@@ -4,7 +4,7 @@ import logging
 from dotenv import load_dotenv
 from ..config import settings
 from ..auth import security  # noqa: F401 (import affects global JWT)
-from .routers import health, auth, sales_orders  # more routers later
+from .routers import health, auth, sales_orders, invoices
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
@@ -25,6 +25,7 @@ app.add_middleware(
 app.include_router(health.router, tags=["health"])
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(sales_orders.router, prefix="/sales-orders", tags=["sales_orders"])
+app.include_router(invoices.router, prefix="/invoices", tags=["invoices"])
 
 # Startup: run migrations (Salak pattern)
 @app.on_event("startup")
