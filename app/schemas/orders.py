@@ -9,6 +9,7 @@ class OrderItemCreate(BaseModel):
     discount_amount: float = 0.0
     tax_rate: float = 0.0
     notes: Optional[str] = None
+    promo_id: Optional[int] = None
 
     @property
     def line_total(self) -> float:

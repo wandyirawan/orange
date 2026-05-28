@@ -13,10 +13,11 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-@router.post("", response_model=OrderResponse, responses={400: {"model": ErrorResponse}, 500: {"model": ErrorResponse}})
+@router.post("", response_model=OrderResponse, responses={400: {"model": ErrorResponse}, 409: {"model": ErrorResponse}, 500: {"model": ErrorResponse}})
 def create_sales_order(order_data: OrderCreate, user: dict = Depends(verify_token)):
     """
     Create sales order from any channel (Kelapa, POS, B2B).
+    - Applies active promos (overrides price, atomically reserves promo stock)
     - Validates COGS (unless allow_below_cost=true)
     - Inserts DB (sales_orders + order_items)
     - Reserves stock via Salak
@@ -29,7 +30,10 @@ def create_sales_order(order_data: OrderCreate, user: dict = Depends(verify_toke
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except RuntimeError as e:
-        # COGS fetch or validation errors
+        # Promo stock exhaustion → 409
+        if "Promo stock exhausted" in str(e):
+            raise HTTPException(status_code=409, detail=str(e))
+        # COGS fetch or validation errors → 502
         if "Failed to validate COGS" in str(e) or "Failed to fetch COGS" in str(e):
             raise HTTPException(status_code=502, detail=str(e))
         raise HTTPException(status_code=500, detail=str(e))
