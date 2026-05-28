@@ -27,6 +27,8 @@ def create_sales_order(order_data: OrderCreate, user: dict = Depends(verify_toke
     """
     try:
         return create_order(order_data, user)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except RuntimeError as e:

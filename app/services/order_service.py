@@ -88,12 +88,13 @@ def apply_promos(order_data: OrderCreate) -> None:
         conn.close()
 
 
-def validate_cogs(order_data: OrderCreate) -> None:
+def validate_cogs(order_data: OrderCreate, user: dict) -> None:
     """
     Validate that each item's unit_price >= COGS from Salak.
     Skipped if allow_below_cost is True AND the item has no promo applied.
     Items with promo applied are always validated against COGS.
     Raises ValueError if any item fails validation.
+    Raises PermissionError if allow_below_cost is True but user is not admin.
     """
     for item in order_data.items:
         # Items with promo applied: always validate COGS
@@ -112,8 +113,10 @@ def validate_cogs(order_data: OrderCreate) -> None:
                 raise RuntimeError(f"Failed to validate COGS: {e}")
             continue
 
-        # Non-promo items: respect allow_below_cost
+        # Non-promo items: respect allow_below_cost (admin-only)
         if order_data.allow_below_cost:
+            if user.get("role") != "admin":
+                raise PermissionError("Only admins can override COGS validation")
             continue
 
         try:
@@ -150,7 +153,7 @@ def create_order(order_data: OrderCreate, user: dict) -> OrderResponse:
         raise
 
     # Validate COGS after promos applied
-    validate_cogs(order_data)
+    validate_cogs(order_data, user)
 
     conn = psycopg2.connect(settings.DATABASE_URL)
     try:
