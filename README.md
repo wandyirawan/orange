@@ -76,8 +76,8 @@ All commerce endpoints require JWT from Mangosteen. Use `/auth/login` to obtain 
 - Python >= 3.12
 - [uv](https://github.com/astral-sh/uv) (package manager)
 - Docker & Docker Compose (for Postgres infra)
-- [Salak service](https://github.com/wandyirawan/salak) running on port 8000 (for inventory)
-- [Mangosteen service](https://github.com/wandyirawan/mangosteen) running on port 4000 (for auth)
+- [Salak service](https://github.com/wandyirawan/salak) running on port 4002 (for inventory)
+- [Mangosteen service](https://github.com/wandyirawan/mangosteen) running on port 4001 (for auth)
 
 ## Quick Start
 
@@ -105,14 +105,14 @@ make dev
 ### 3. Verify Health
 
 ```bash
-curl http://localhost:8001/health
+curl http://localhost:4003/health
 # {"status": "ok", "service": "orange"}
 ```
 
 ### 4. Get JWT (via Mangosteen)
 
 ```bash
-curl -X POST http://localhost:4000/api/auth/login \
+curl -X POST http://localhost:4001/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"secret"}'
 ```
@@ -120,7 +120,7 @@ curl -X POST http://localhost:4000/api/auth/login \
 ### 5. Create Sales Order
 
 ```bash
-curl -X POST http://localhost:8001/sales-orders \
+curl -X POST http://localhost:4003/sales-orders \
   -H "Authorization: Bearer <JWT>" \
   -H "Content-Type: application/json" \
   -d '{ ... order payload ... }'
@@ -130,12 +130,12 @@ curl -X POST http://localhost:8001/sales-orders \
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | `8001` | Listen port |
+| `PORT` | `4003` | Listen port |
 | `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5433/orange` | PostgreSQL connection |
-| `SALAK_URL` | `http://localhost:8000` | Salak inventory service URL |
-| `ACCOUNTING_URL` | `http://localhost:8003` | Accounting service URL (future) |
-| `MANGOSTEEN_URL` | `http://localhost:4000` | Mangosteen auth URL |
-| `MANGOSTEEN_JWKS_URL` | `http://localhost:4000/api/.well-known/jwks.json` | JWKS endpoint |
+| `SALAK_URL` | `http://localhost:4002` | Salak inventory service URL |
+| `ACCOUNTING_URL` | `http://localhost:4005` | Accounting service URL (future) |
+| `MANGOSTEEN_URL` | `http://localhost:4001` | Mangosteen auth URL |
+| `MANGOSTEEN_JWKS_URL` | `http://localhost:4001/api/.well-known/jwks.json` | JWKS endpoint |
 
 ## Database Migrations
 
