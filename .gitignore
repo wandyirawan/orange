@@ -1,47 +1,12 @@
-# Python
-.ruff_cache
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Rust
+/target
 
-# Virtual env
-.venv/
-venv/
-ENV/
-env/
-
-# IDE
-.idea/
-.vscode/
-
-# Environment
+# Env — jangan pernah di-commit (DATABASE_URL, IAM_*, dst)
 .env
-.env.local
 
-# OS
+# Kunci signing (*.pem) — auth sanca nanti
+*.pem
+
+# Editor/OS
+*.swp
 .DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Temp
-tmp/
-temp/

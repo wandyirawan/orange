@@ -1,0 +1,27 @@
+# orange dev database (postgres 18). Port 5437 sengaja beda dari sanca (5433),
+# salak (5435), dan slot 5434/5436 yang sudah terpakai — supaya `make db` dua
+# service tidak saling tabrak.
+name: orange
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: orange
+      POSTGRES_PASSWORD: orange
+      POSTGRES_DB: orange_dev
+    ports:
+      - "5437:5432"
+    volumes:
+      # PG18: PGDATA=/var/lib/postgresql/18/docker dan VOLUME=/var/lib/postgresql.
+      # Mount di /var/lib/postgresql (pola sanca/salak) supaya data tidak hilang
+      # tiap container di-recreate.
+      - orange_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orange -d orange_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  orange_pgdata:
