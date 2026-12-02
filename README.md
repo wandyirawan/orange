@@ -1,3 +1,5 @@
+# ⚠️ Arsip — stack lama sebelum rewrite Rust. Aktif: main.
+
 # Orange — Sales Microservice
 
 Sales microservice (Python/FastAPI + Granian) for Pomegranate ecosystem.
