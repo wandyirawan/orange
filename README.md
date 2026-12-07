@@ -1,5 +1,7 @@
 # Orange — Sales & Order Core Rumman
 
+[![Powered by Rust](https://img.shields.io/badge/powered%20by-Rust-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+
 Orange itu kertas order Rumman: satu sumber kebenaran soal **sales order** —
 order masuk dari channel (Kelapa/POS/B2B), reservasi stok lewat salak,
 invoice, dan lifecycle pembayaran. Di-rewrite ke **Rust** di atas kit
