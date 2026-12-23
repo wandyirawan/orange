@@ -88,7 +88,7 @@ config.rs  state.rs  startup.rs  infrastruktur
 ├── AGENTS.md                  # dokumen ini
 ├── Cargo.toml                 # pomace (git, rev pin) + axum 0.8 + sqlx 0.9
 ├── Cargo.lock                 # di-commit (ini aplikasi, bukan library)
-├── rust-toolchain.toml        # pin 1.99.1 + clippy + rustfmt
+├── rust-toolchain.toml        # pin 1.100.1 + clippy + rustfmt
 ├── .env.example               # nama variabel, tanpa nilai
 ├── compose.yaml               # postgres 18 dev (5437)
 ├── Makefile                   # db, dev, migrate, prepare, test, clippy
@@ -121,7 +121,7 @@ config.rs  state.rs  startup.rs  infrastruktur
 
 | Layer | Pilihan | Versi |
 |---|---|---|
-| Rust | edition 2024, rustc | 1.99.1 (pinned di rust-toolchain.toml) |
+| Rust | edition 2024, rustc | 1.100.1 (pinned di rust-toolchain.toml) |
 | Kit | pomace (git, rev pin) | `1515934c97ef52a500ea7a25b59a8ca99e02349f` |
 | HTTP | axum | 0.8.9 |
 | Async | tokio | 1.54.1 |
